@@ -1,3 +1,72 @@
+## 2026-12-01 退出确认文本居中
+
+- 通用 `Confirm` 增加默认 `UpperLeft` 的正文对齐参数，并在每次显示时显式设置共享 `Body` 文本，避免上一个弹窗的对齐状态遗留。
+- 仅退出游戏确认传入 `MiddleCenter`；开始新调查、读取存档、休息、覆盖磁带和人物路径查看确认仍使用左上对齐。没有改弹窗尺寸、正文区域尺寸或场景绑定，因此原有留白不变。
+- `dotnet build Castle.Runtime.csproj --no-restore` 编译通过，0 警告、0 错误；未进入 Unity Play 核对视觉效果。
+
+## 2026-12-01 Explore 对话轨道高度临时停用
+
+- `SetChoiceSpace` 仍会在普通对白与选项之间调整对白区和 Viewport 高度，但暂时注释掉按“对白区高度 - 108”重设轨道高度的代码。此修改是排查期间的临时修补，不是最终布局方案。
+- 选项出现时对白区仍会缩短，轨道暂时保留场景保存的尺寸；Unity `ScrollRect` 仍按内容和 Viewport 更新 Handle 高度与位置。需在 Unity Play 中检查轨道显示及滑块端点，再决定正式处理。
+- 本次未连接 Unity Editor，未读取实时值或完成 Play 回归。
+
+## 2026-11-30 录音带暂停按钮图标同步
+
+- 录音带播放按钮点击后立即根据新的播放状态刷新图标；播放进度刷新也复用同一图标同步方法，暂停后显示播放三角，播放时显示暂停符号。
+- 项目现有两张按钮图片的文件名与实际图案相反：`录音文件暂停.png` 为播放三角，`录音文件播放.png` 为暂停符号。CastleV24Controller 的 PlayIcon／PauseIcon 场景引用当前按实际图案绑定正确，因此未改场景绑定、美术、存档或控制规则。
+- `dotnet build Castle.Runtime.csproj --no-restore` 编译成功，0 警告、0 错误；本轮未能读取 Unity Editor Console，因此 Unity Editor 编译状态仍待核验，也未完成 Play 模式点击回归。
+
+## 2026-11-30 地图房间悬浮窗名称
+
+- 地图页选择或悬停二层房间 `100029` 时，房间介绍悬浮窗首行显示“公爵卧室”。仅改该悬浮窗的显示文本；地图底图字样、HUD、人物路径页和正式房间配置仍保留“公爵”，稳定 ID 不变。
+- 不修改场景、Prefab 或对象绑定。显示处理位于 `CastleV24Controller.MapArt.RoomTooltipDetail`。
+- 隔离冒烟检查已加入地图页显示“公爵卧室”、人物路径页仍显示“公爵”的断言。`dotnet build Castle.Runtime.csproj --no-restore` 编译成功，0 警告、0 错误；未进入 Unity Play 检查视觉呈现。
+
+## 2026-11-30 语音音量按音效音量曲线增强
+
+- 设置滑杆仍保存音效基础值 `x`（0–1），音效播放音量为 `x`；人物语音音量改为 `2x - x²`。因此音效为 0 时语音为 0、音效为 1 时语音为 1，且两者在 0–1 的内部区间语音更大。
+- 计算输入先限制在 0–1，并在启动应用设置及每次播放语音时应用；音乐不受影响。保留原设置界面、`PlayerPrefs` 键和存档字段，不新增语音滑杆或独立音量偏好。
+- 隔离冒烟检查代码增加曲线端点、中点及音效滑杆联动断言。`dotnet build Castle.Runtime.csproj --no-restore` 编译成功，最终增量构建为 0 警告、0 错误；本轮未在 Unity Play 运行冒烟检查，也未试听实际混音。
+
+## 2026-11-02 Windows 测试节点版构建与交付
+
+- 按主程要求沿用分支 final-revision1.1-20261021 交付本次隐藏面板、23 份内置测试档、生成器及文档。源码与资源进入 Git；构建包、本机 Logs、玩家存档及 Tools/__pycache__ 保留本地，不纳入源码提交。
+- Windows64 非开发构建成功，BuildOptions=None，BuildReport 为 0 错误、0 警告。EXE：Builds/Castle/Windows-TestCheckpoints-20261102/Castle.exe；独立目录保留此前 Windows 构建，ProductName=taptap、CompanyName=DefaultCompany 与原存档路径保持不变。
+- 完整分发包：Builds/Castle/Castle-Windows-TestCheckpoints-20261102.zip，156407622 字节（约 149.16 MiB），163 个文件，包含简短测试说明，排除 Burst 的 DoNotShip 调试资料。SHA256：87E7F96988BB8846D1298064FA4F5B86658C2ECC83B9211EE1417A1832AA5909。
+- 已核验 EXE 为 x64、运行时程序集包含面板入口、成品 resources.assets 内含目录与全部 23 份完整 JSON，编辑器生成器未打入运行时程序集；ZIP CRC 完整性检查通过。构建保存了此前 Play 验证产生的 V24Reading 动态字体新增字形，无字符删除。未启动本次 EXE 人工试玩；先前 Play 的节点恢复验证仍有效。
+- 成品运行时在主界面 0.8 秒内独立按三次 D 使用测试面板；必须连同 Castle_Data、MonoBleedingEdge 及配套 DLL 一起分发，不能只发 EXE。安卓构建继续暂停。
+
+## 2026-11-02 主界面隐藏测试存档面板
+
+### 使用方法
+
+1. 进入游戏主界面，关闭设置等弹窗；在 **0.8 秒内独立按下三次 D 键**（长按不累计），打开半透明面板。仅主界面有效，游戏过程中不响应。
+2. 滚动列表选择测试节点，立即替换本机 `castle-formal-20261019.json`，同步切换内存状态并刷新“继续游戏”。此前没有存档时，“继续游戏”也会变为可用；选择节点本身不进入游戏。
+3. 点击右上角“返回 ×”关闭面板，再点击主界面的“继续游戏”。Escape 或面板打开时再次按 D 也可关闭。
+4. 每次替换前，将已有主档及 `.bak` 分别复制到 `Application.persistentDataPath/TestCheckpointBackups/时间戳-随机码/original.json` 与 `original.json.bak`。该独立目录不会被后续正常自动保存轮换覆盖。Windows 当前目录为 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/taptap/`。如需还原，先关闭游戏，备份当前档，再将对应备份复制回原主档及 `.bak` 文件名。
+
+保留本机音乐音量、音效音量及自动对白间隔，关闭自动对白。使用现有原子存档写入逻辑，回读不一致或写入失败时回滚主档与 `.bak`。不修改存档版本（仍为 26）、已有字段或玩家剧情规则。
+
+### 内置节点（共 23 个）
+
+| 分组 | 节点 | 数量 |
+|---|---|---:|
+| 第二天 | 起床 11:30、首次中控调查 13:00、空间推演前、下午调查 16:00、晚宴开场 18:30、尸体选择前 00:00 | 6 |
+| 第三天 | 起床（隐瞒 10:00／告知 11:00）、松饼选择前 13:30、下午（答应／不答应）14:00、夜间自由调查 22:00、遇鬼开头 23:00 | 7 |
+| 第四天起床 | 隐瞒／告知 × 答应／不答应，共四种既有选择组合，均为 10:00 起床对白首句 | 4 |
+| 第四天调查与收尾 | 中控调查开始 11:00、时间线重构前、真相对白开头、人物路径待推理、最后谈话（已知身份／未知身份）16:05 | 6 |
+
+分支采用“重要选择前保留一个可自行选择的节点，选择影响后续时另设结果节点”。未单列的调查节点沿用隐瞒＋答应路线，不穷举所有可选调查顺序；第四天四个起床版本保留各自选择、对白、奖励及拜访历史。未知身份收尾路线通过正常收集必要线索并避开身份录音形成。遇鬼节点通过第三天夜访中控室正常耗时到 23:00 后休息到达。人物路径的前置线索 320680 在真相录音 620025 结算时才获得，因此“人物路径待推理”放在真相对白结算之后，不提前发放线索。
+
+### 实现与维护
+
+- 入口：`CastleV24Controller.DebugCheckpoints.cs`；面板仅首次打开时程序生成在 Title 下，无需场景 UI 预制或 Inspector 接线。全屏遮罩阻止点击穿透；离开主界面自动隐藏。此项为用户明确要求的运行时 UI 例外。
+- 资源：`Assets/Castle/Resources/Castle/V24/TestCheckpoints/`，包含 `Catalog.json`、23 份完整 JSON 及对应 `.meta`；`V24TestCheckpoints.cs` 负责配置指纹、节点和 ID 校验、备份及安装。仅改磁盘而不换内存会继续旧进度，本实现两者同步切换，再复用原“继续游戏”回调。
+- 生成：退出 Play 后运行菜单 **Castle > V2.4 > Regenerate Test Checkpoints**。`Assets/Castle/Editor/V24/GenerateTestCheckpoints.cs` 从 NewGame 开始，经真实 V24Engine 的对白、领取、选择、活动、谜题及休息规则生成；少数页面展示字段按正常 UI 行为记录，未直接拼 Day 或跳发进度奖励。生成工具不读写玩家自动档，仅使用 Logs 下隔离文件验证安装。
+- 剧情配置 `Content.json` 改变时指纹不符，面板拒绝应用旧测试档；必须重新生成、验证并随资源及 `.meta` 交付。修改流程代码但未改变 Content 时，也需要主动重新生成和回归。隐藏入口当前随游戏编译，不限 Editor／Development Build；旧 EXE 尚未更新。
+- 实际验证：Unity 2022.3.62f3 编译通过、Console 无错误；原生 JsonUtility 生成与回读、23 个节点在 Play 中切换内存并触发真实 Continue 回调均通过；首次无档禁用→安装后可用、慢按不打开／窗口内三次计数打开、遮罩防穿透、关闭按钮、主界面限制通过。实际测试按钮写入玩家槽、独立备份、继续和下一句对白通过；面板截图已查看。验证结束已退出 Play，原玩家主档及 `.bak` 均逐字节恢复，SHA256 与测试前一致，场景未改。
+- 验证边界：D 键组合通过同一计数入口注入验证，未做人工键盘连按验收；未从每个节点完整人工通关，未重新构建 Windows／Android，也未提交或推送。
+
 ## 2026-10-21 Castle 构建与平台配置
 
 - 当前平台已由主程切回 Windows（StandaloneWindows64），本次按要求上传分支后重新构建 Castle.exe；安卓继续暂停。中控室提示问题仅排查，按主程要求未修复：六道文本对照题完成触发提示，入口要求十条线索，第四天离开要求重构成功；隔离副本可在录音中补齐缺失线索后继续，尚无反馈者存档确认其界面卡住原因。
@@ -394,7 +463,7 @@
 ### 音频与场景绑定
 
 - `Tools/import_formal_audio.py` 按文件名（不含扩展名，保留大小写、中文、空格和连字符）导入 CV／音效共 153 个文件；检查所有 Plot.sfx 引用，目前无缺失。文件在 `Art/V24/audio/CV` 和 `SFX`，导入清单及校验值见 `SourceData/Formal20261019/AudioImport.json`。
-- `CastleV24Controller.PlotAudio` 保存声音键、AudioClip 与 Voice 分类。现场新句和录音播放进度触发一次，刷新文字不重播；Voice 与 Effects 使用音效音量，Music 独立。520036 的破碎音以 0.5 倍增益播放，后续可按混音结果调整。
+- `CastleV24Controller.PlotAudio` 保存声音键、AudioClip 与 Voice 分类。现场新句和录音播放进度触发一次，刷新文字不重播；Effects 使用音效音量 `x`，Voice 使用 `2x - x²`，Music 独立。520036 的破碎音以 0.5 倍增益播放，后续可按混音结果调整。
 - `DefaultBgm` 保留原全局音乐；第二天晚宴场景使用 `BanquetBgm=audio/宴会厅.wav`，离开晚宴恢复全局音乐。裁缝 200018 使用 `character_tailor_jianying`；旧 200014 已是老板，不能继续套用裁缝图。
 - Timeline 新增预置背景、左右人物、金边对白底板、姓名底板和 `V24EndingWave`。声纹组件只更新网格，不运行时创建 GameObject／组件；固定 UI 与绑定保存于 CastleEditable 场景，列表继续复制已有预制件。
 - 新增 Space 的 DoorOpen／DoorClosed 两个预置按钮。具体对象与字段见 `UI对象树与绑定清单.md`。

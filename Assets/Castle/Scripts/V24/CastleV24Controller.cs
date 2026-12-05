@@ -72,6 +72,7 @@ namespace Castle.V24
         private void Update()
         {
             UpdatePageCursor();
+            if (UpdateCheckpointDebugInput()) return;
             if (_openingTransition) return;
             UpdateAnchorDetailsFade();
             UpdatePersonPathCompletionHint();
@@ -186,12 +187,13 @@ namespace Castle.V24
             Ui.Hud.gameObject.SetActive(!mapOpen&&_page!="Title"&&_page!="Opening"&&_page!="Invitation"&&_page!="Cutscene"&&_page!="EndCard"&&!(_page=="Timeline"&&S.Ending));
         }
         private void CloseAll() { _modal.Clear(); _returns.Clear(); ModalVisibility(); }
-        private void Confirm(string text, Action yes)
+        private void Confirm(string text, Action yes, TextAnchor bodyAlignment = TextAnchor.UpperLeft)
         {
-            Push("Confirm"); var v = V("Confirm"); Txt(v,"Body",text); Btn(v,"Cancel",Pop); Btn(v,"Confirm",()=>{ Pop(); yes(); });
+            Push("Confirm"); var v = V("Confirm"); Txt(v,"Body",text); v.Get<Text>("Body").alignment = bodyAlignment; Btn(v,"Cancel",Pop); Btn(v,"Confirm",()=>{ Pop(); yes(); });
         }
         private void Page(string id)
         {
+            if (id != "Title") CloseCheckpointDebug();
             if (id=="Timeline" && _page!="Timeline") { _timelineClueOrder=null;_selectedEntry=0; }
             if (id != "Tape") _tapeScrollRecord = 0;
             _page = id; if(!Music.isPlaying)Music.Play(); if (id != "Title") S.Page = id;

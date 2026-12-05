@@ -16,6 +16,13 @@ namespace Castle.V24
             var log=new System.Text.StringBuilder();
             Application.logMessageReceived+=(message,stack,type)=>{if(type==LogType.Exception||type==LogType.Error)File.AppendAllText("Logs/v24-smoke-errors.txt",message+"\n"+stack);};
             yield return null;StartNew();yield return null;
+            bool dukeRoomUnlocked=S.Unlocked.Contains(100029);
+            if(!dukeRoomUnlocked)S.Unlocked.Add(100029);
+            string mapRoomDetail=RoomTooltipDetail(V("Map"),100029);
+            string pathRoomDetail=RoomTooltipDetail(V("Path"),100029);
+            if(!mapRoomDetail.StartsWith("公爵卧室\n")||!pathRoomDetail.StartsWith("公爵\n"))throw new Exception("Map-only duke bedroom tooltip title");
+            if(!dukeRoomUnlocked)S.Unlocked.Remove(100029);
+            log.AppendLine("PASS map-only duke bedroom tooltip title");
             V("Invitation").Get<Button>("Surface").onClick.Invoke();yield return null;
             if(V("Invitation").Get<Image>("Artwork").sprite!=InvitationOpen)throw new Exception("Invitation unfold artwork");
             Capture("invitation");
@@ -34,8 +41,18 @@ namespace Castle.V24
             Explore();if(V("Explore").Get<Image>("CharacterImage").sprite!=PortraitSprite(200001))throw new Exception("Avatar selection reset on redraw");
             _selectedCharacter=200003;Explore();
             Settings();float originalMusic=S.Volume;
-            V("Settings").Get<Slider>("EffectsVolume").value=.2f;
-            if(Mathf.Abs(Effects.volume-.2f)>.001f||Mathf.Abs(Voice.volume-.2f)>.001f||Music.volume!=originalMusic)throw new Exception("Audio bus isolation");
+            var effectsSlider=V("Settings").Get<Slider>("EffectsVolume");
+            effectsSlider.value=0f;
+            if(Mathf.Abs(Effects.volume)>.001f||Mathf.Abs(Voice.volume)>.001f)throw new Exception("Audio mute endpoint");
+            effectsSlider.value=.5f;
+            if(Mathf.Abs(Effects.volume-.5f)>.001f||Mathf.Abs(Voice.volume-.75f)>.001f)throw new Exception("Voice volume midpoint");
+            effectsSlider.value=1f;
+            if(Mathf.Abs(Effects.volume-1f)>.001f||Mathf.Abs(Voice.volume-1f)>.001f)throw new Exception("Audio maximum endpoint");
+            effectsSlider.value=.2f;
+            if(Mathf.Abs(Effects.volume-.2f)>.001f
+                || Mathf.Abs(Voice.volume-VoiceVolumeForEffectsVolume(.2f))>.001f
+                || Voice.volume<=Effects.volume || Music.volume!=originalMusic)
+                throw new Exception("Audio bus isolation or voice volume curve");
             V("Settings").Get<Button>("ExitGame").onClick.Invoke();
             if(_modal.Last()!="Confirm")throw new Exception("Settings quit binding");
             V("Confirm").Get<Button>("Cancel").onClick.Invoke();Pop();

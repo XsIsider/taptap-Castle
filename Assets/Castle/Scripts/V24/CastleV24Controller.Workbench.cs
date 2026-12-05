@@ -89,7 +89,7 @@ namespace Castle.V24
                 if(_page=="Tape")Line(v.Get<RectTransform>("Lines"),plot,true);
                 else RecordingLine(v.Get<RectTransform>("Lines"),plot);
             }
-            Btn(v,"Play",()=>{if(_page=="Tape"||_data.Formal){if(_position>=record.Duration){_position=0;_heardPosition=0;_audioLine=0;if(_page=="Tape")PlaybackRender(true);}SetPlaybackPlaying(!_playing);}}," ");
+            Btn(v,"Play",()=>{if(_page=="Tape"||_data.Formal){if(_position>=record.Duration){_position=0;_heardPosition=0;_audioLine=0;if(_page=="Tape")PlaybackRender(true);}SetPlaybackPlaying(!_playing);RefreshPlaybackIcon();}}," ");
             Slide(v,"Progress",0,record.Duration,_position,x=>{_position=x;_audioLine=0;if(Voice)Voice.Stop();if(Effects)Effects.Stop();if(_page=="Tape")PlaybackRender(true);else {HighlightRecording();PlaybackTick(false);Save();}});
             Show(v,"Extract",false);PlaybackTick(false);if(_page!="Tape")HighlightRecording();
             if (recordingScroll != null) RestoreRecordingScroll(recordingScroll, recordingScrollPosition);
@@ -131,7 +131,12 @@ namespace Castle.V24
             if(snapshot!=null)time=new DateTime(Engine.DisplayStart(snapshot,record.Device)).AddSeconds(_position).ToString("HH:mm:ss");
             Txt(v,"Playback",_page=="Tape"?time+" · "+TimeSpan.FromSeconds(_position).ToString(@"mm\:ss")+" / "+TimeSpan.FromSeconds(record.Duration).ToString(@"mm\:ss"):TimeSpan.FromSeconds(_position).ToString(@"mm\:ss"));
             if(_page!="Tape")Txt(v,"Duration",TimeSpan.FromSeconds(record.Duration).ToString(@"mm\:ss"));
-            v.Get<Slider>("Progress").SetValueWithoutNotify(_position);v.Get<Button>("Play").GetComponent<Image>().sprite=_playing?PauseIcon:PlayIcon;Txt(v,"PlayLabel","");S.RecordId=_record;S.RecordPosition=_position;
+            v.Get<Slider>("Progress").SetValueWithoutNotify(_position);RefreshPlaybackIcon();Txt(v,"PlayLabel","");S.RecordId=_record;S.RecordPosition=_position;
+        }
+        private void RefreshPlaybackIcon()
+        {
+            var view=V(_page=="Tape"?"Tape":"Recordings");
+            view.Get<Button>("Play").GetComponent<Image>().sprite=_playing?PauseIcon:PlayIcon;
         }
         private void RecordingLine(Transform parent,V24Plot plot)
         {
