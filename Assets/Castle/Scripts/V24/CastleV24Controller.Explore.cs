@@ -213,9 +213,9 @@ namespace Castle.V24
             }
             rect.sizeDelta = new Vector2(_dialogueScrollSize.x, choices ? 480 : _dialogueScrollSize.y);
             scroll.viewport.sizeDelta = new Vector2(_dialogueViewportSize.x, choices ? 480 : _dialogueViewportSize.y);
-            // 出现选项时轨道随正文区域缩短，保留顶部 80、底部 28 个画布单位的边距。
-            var barRect = (RectTransform)scroll.verticalScrollbar.transform;
-            barRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, rect.rect.height - 108f);
+            // 临时修补：暂停按“对白区高度 - 108”重设轨道高度，排查背景比例与滑块越界问题。
+            // var barRect = (RectTransform)scroll.verticalScrollbar.transform;
+            // barRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, rect.rect.height - 108f);
         }
         private Sprite PortraitSprite(int id) => CharacterArt.FirstOrDefault(x => x.Character == id)?.Portrait;
         private Coroutine _dialogueScrollRoutine;

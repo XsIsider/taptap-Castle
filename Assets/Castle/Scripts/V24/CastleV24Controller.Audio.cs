@@ -7,11 +7,17 @@ namespace Castle.V24
         public Texture2D TalkingCursor;
         public AudioSource Voice;
 
+        private static float VoiceVolumeForEffectsVolume(float effectsVolume)
+        {
+            float x = Mathf.Clamp01(effectsVolume);
+            return 2f * x - x * x;
+        }
+
         private void ApplyAudioSettings()
         {
             Music.volume = S.Volume;
             Effects.volume = S.EffectsVolume;
-            if (Voice) Voice.volume = S.EffectsVolume;
+            if (Voice) Voice.volume = VoiceVolumeForEffectsVolume(S.EffectsVolume);
         }
 
         private void SaveAudioSettings()
@@ -35,7 +41,7 @@ namespace Castle.V24
         public void PlayVoice(AudioClip clip)
         {
             if (!Voice || !clip) return;
-            Voice.volume = S.EffectsVolume;
+            Voice.volume = VoiceVolumeForEffectsVolume(S.EffectsVolume);
             Voice.clip = clip;
             Voice.Play();
         }
@@ -51,7 +57,7 @@ namespace Castle.V24
 #else
                 Application.Quit();
 #endif
-            });
+            }, bodyAlignment: TextAnchor.MiddleCenter);
         }
     }
 }

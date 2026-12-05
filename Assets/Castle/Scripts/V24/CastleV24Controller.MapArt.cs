@@ -95,7 +95,15 @@ namespace Castle.V24
             // 从同一房间区域换算到弹窗父坐标，确保两层地图的说明都跟随房间。
             var point = new Vector3(MapPoint(cardRoom).x * rooms.rect.width,
                 -(bounds[1] - crop[1]) / crop[3] * rooms.rect.height + 8f, 0);
-            ShowMapTooltip(view, rooms.TransformPoint(point), RoomDetail(cardRoom)+(string.IsNullOrEmpty(extra)?"":"\n"+extra));
+            ShowMapTooltip(view, rooms.TransformPoint(point), RoomTooltipDetail(view, cardRoom)+(string.IsNullOrEmpty(extra)?"":"\n"+extra));
+        }
+
+        private string RoomTooltipDetail(CastleUiView view, int roomId)
+        {
+            string detail = RoomDetail(roomId);
+            if (view.Id != "Map" || roomId != 100029 || !S.Unlocked.Contains(roomId)) return detail;
+            int lineBreak = detail.IndexOf('\n');
+            return lineBreak < 0 ? "公爵卧室" : "公爵卧室" + detail.Substring(lineBreak);
         }
 
         private void ShowCorridorTooltip(CastleUiView view, RectTransform hotspot)

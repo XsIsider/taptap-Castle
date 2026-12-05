@@ -187,9 +187,9 @@ namespace Castle.V24
             Ui.Hud.gameObject.SetActive(!mapOpen&&_page!="Title"&&_page!="Opening"&&_page!="Invitation"&&_page!="Cutscene"&&_page!="EndCard"&&!(_page=="Timeline"&&S.Ending));
         }
         private void CloseAll() { _modal.Clear(); _returns.Clear(); ModalVisibility(); }
-        private void Confirm(string text, Action yes)
+        private void Confirm(string text, Action yes, TextAnchor bodyAlignment = TextAnchor.UpperLeft)
         {
-            Push("Confirm"); var v = V("Confirm"); Txt(v,"Body",text); Btn(v,"Cancel",Pop); Btn(v,"Confirm",()=>{ Pop(); yes(); });
+            Push("Confirm"); var v = V("Confirm"); Txt(v,"Body",text); v.Get<Text>("Body").alignment = bodyAlignment; Btn(v,"Cancel",Pop); Btn(v,"Confirm",()=>{ Pop(); yes(); });
         }
         private void Page(string id)
         {

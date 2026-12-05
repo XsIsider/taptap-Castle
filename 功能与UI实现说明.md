@@ -1,3 +1,33 @@
+## 2026-12-01 退出确认文本居中
+
+- 通用 `Confirm` 增加默认 `UpperLeft` 的正文对齐参数，并在每次显示时显式设置共享 `Body` 文本，避免上一个弹窗的对齐状态遗留。
+- 仅退出游戏确认传入 `MiddleCenter`；开始新调查、读取存档、休息、覆盖磁带和人物路径查看确认仍使用左上对齐。没有改弹窗尺寸、正文区域尺寸或场景绑定，因此原有留白不变。
+- `dotnet build Castle.Runtime.csproj --no-restore` 编译通过，0 警告、0 错误；未进入 Unity Play 核对视觉效果。
+
+## 2026-12-01 Explore 对话轨道高度临时停用
+
+- `SetChoiceSpace` 仍会在普通对白与选项之间调整对白区和 Viewport 高度，但暂时注释掉按“对白区高度 - 108”重设轨道高度的代码。此修改是排查期间的临时修补，不是最终布局方案。
+- 选项出现时对白区仍会缩短，轨道暂时保留场景保存的尺寸；Unity `ScrollRect` 仍按内容和 Viewport 更新 Handle 高度与位置。需在 Unity Play 中检查轨道显示及滑块端点，再决定正式处理。
+- 本次未连接 Unity Editor，未读取实时值或完成 Play 回归。
+
+## 2026-11-30 录音带暂停按钮图标同步
+
+- 录音带播放按钮点击后立即根据新的播放状态刷新图标；播放进度刷新也复用同一图标同步方法，暂停后显示播放三角，播放时显示暂停符号。
+- 项目现有两张按钮图片的文件名与实际图案相反：`录音文件暂停.png` 为播放三角，`录音文件播放.png` 为暂停符号。CastleV24Controller 的 PlayIcon／PauseIcon 场景引用当前按实际图案绑定正确，因此未改场景绑定、美术、存档或控制规则。
+- `dotnet build Castle.Runtime.csproj --no-restore` 编译成功，0 警告、0 错误；本轮未能读取 Unity Editor Console，因此 Unity Editor 编译状态仍待核验，也未完成 Play 模式点击回归。
+
+## 2026-11-30 地图房间悬浮窗名称
+
+- 地图页选择或悬停二层房间 `100029` 时，房间介绍悬浮窗首行显示“公爵卧室”。仅改该悬浮窗的显示文本；地图底图字样、HUD、人物路径页和正式房间配置仍保留“公爵”，稳定 ID 不变。
+- 不修改场景、Prefab 或对象绑定。显示处理位于 `CastleV24Controller.MapArt.RoomTooltipDetail`。
+- 隔离冒烟检查已加入地图页显示“公爵卧室”、人物路径页仍显示“公爵”的断言。`dotnet build Castle.Runtime.csproj --no-restore` 编译成功，0 警告、0 错误；未进入 Unity Play 检查视觉呈现。
+
+## 2026-11-30 语音音量按音效音量曲线增强
+
+- 设置滑杆仍保存音效基础值 `x`（0–1），音效播放音量为 `x`；人物语音音量改为 `2x - x²`。因此音效为 0 时语音为 0、音效为 1 时语音为 1，且两者在 0–1 的内部区间语音更大。
+- 计算输入先限制在 0–1，并在启动应用设置及每次播放语音时应用；音乐不受影响。保留原设置界面、`PlayerPrefs` 键和存档字段，不新增语音滑杆或独立音量偏好。
+- 隔离冒烟检查代码增加曲线端点、中点及音效滑杆联动断言。`dotnet build Castle.Runtime.csproj --no-restore` 编译成功，最终增量构建为 0 警告、0 错误；本轮未在 Unity Play 运行冒烟检查，也未试听实际混音。
+
 ## 2026-11-02 Windows 测试节点版构建与交付
 
 - 按主程要求沿用分支 final-revision1.1-20261021 交付本次隐藏面板、23 份内置测试档、生成器及文档。源码与资源进入 Git；构建包、本机 Logs、玩家存档及 Tools/__pycache__ 保留本地，不纳入源码提交。
@@ -433,7 +463,7 @@
 ### 音频与场景绑定
 
 - `Tools/import_formal_audio.py` 按文件名（不含扩展名，保留大小写、中文、空格和连字符）导入 CV／音效共 153 个文件；检查所有 Plot.sfx 引用，目前无缺失。文件在 `Art/V24/audio/CV` 和 `SFX`，导入清单及校验值见 `SourceData/Formal20261019/AudioImport.json`。
-- `CastleV24Controller.PlotAudio` 保存声音键、AudioClip 与 Voice 分类。现场新句和录音播放进度触发一次，刷新文字不重播；Voice 与 Effects 使用音效音量，Music 独立。520036 的破碎音以 0.5 倍增益播放，后续可按混音结果调整。
+- `CastleV24Controller.PlotAudio` 保存声音键、AudioClip 与 Voice 分类。现场新句和录音播放进度触发一次，刷新文字不重播；Effects 使用音效音量 `x`，Voice 使用 `2x - x²`，Music 独立。520036 的破碎音以 0.5 倍增益播放，后续可按混音结果调整。
 - `DefaultBgm` 保留原全局音乐；第二天晚宴场景使用 `BanquetBgm=audio/宴会厅.wav`，离开晚宴恢复全局音乐。裁缝 200018 使用 `character_tailor_jianying`；旧 200014 已是老板，不能继续套用裁缝图。
 - Timeline 新增预置背景、左右人物、金边对白底板、姓名底板和 `V24EndingWave`。声纹组件只更新网格，不运行时创建 GameObject／组件；固定 UI 与绑定保存于 CastleEditable 场景，列表继续复制已有预制件。
 - 新增 Space 的 DoorOpen／DoorClosed 两个预置按钮。具体对象与字段见 `UI对象树与绑定清单.md`。
